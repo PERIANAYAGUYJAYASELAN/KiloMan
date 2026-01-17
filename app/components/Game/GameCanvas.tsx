@@ -12,6 +12,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestRef = useRef<number>(0);
   const frameCountRef = useRef<number>(0);
+  const avatarImageRef = useRef<HTMLImageElement | null>(null);
   const [dimensions, setDimensions] = React.useState({ width: 800, height: 600 });
 
   useEffect(() => {
@@ -28,7 +29,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-  
+
+  // Load Avatar Image
+  useEffect(() => {
+    const img = new Image();
+    img.src = 'https://github.com/PERIANAYAGUYJAYASELAN.png';
+    img.onload = () => {
+      avatarImageRef.current = img;
+    };
+  }, []);
+
   // Game Constants
   const CONFIG: GameConfig = {
     gravity: 0.6,
@@ -240,16 +250,23 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
     // Torso
     ctx.fillRect(cx - 10, y + 15 + bob, 20, 20);
 
-    // Head
-    ctx.fillStyle = '#fef08a'; // Yellow 200
-    ctx.beginPath();
-    ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
-    ctx.fill();
+    // Head (Avatar Image)
+    if (avatarImageRef.current) {
+      ctx.drawImage(avatarImageRef.current, cx - 12, y + 10 + bob - 12, 24, 24);
+    } else {
+      // Fallback: draw circle if image not loaded
+      ctx.fillStyle = '#fef08a'; // Yellow 200
+      ctx.beginPath();
+      ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Eyes (Directional)
-    ctx.fillStyle = '#000';
-    const eyeDir = p.facing === 1 ? 4 : -4;
-    ctx.fillRect(cx + eyeDir - 2, y + 8 + bob, 4, 4);
+    // Eyes (Directional) - only if no image
+    if (!avatarImageRef.current) {
+      ctx.fillStyle = '#000';
+      const eyeDir = p.facing === 1 ? 4 : -4;
+      ctx.fillRect(cx + eyeDir - 2, y + 8 + bob, 4, 4);
+    }
 
     ctx.restore();
   };
